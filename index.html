@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Songho – Jeu Traditionnel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#1a1208;
+  --wood-dark:#3d2008;
+  --wood-mid:#6b3a10;
+  --wood-light:#a0622a;
+  --wood-grain:#8b4e18;
+  --pit-bg:#2a1505;
+  --pit-inner:#1a0e03;
+  --seed-main:#c8a246;
+  --seed-shadow:#7a5a1a;
+  --gold:#d4a843;
+  --gold-light:#f0c855;
+  --text-light:#f5e6c8;
+  --text-muted:#a08050;
+  --nord:#4a90d9;
+  --sud:#e85d3a;
+  --panel:#100c04;
+  --border:#5a3a10;
+}
+
+body{
+  background:var(--bg);
+  background-image:radial-gradient(ellipse at 50% 0%,#2a1808 0%,#0d0803 70%);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  font-family:'Inter',sans-serif;
+  color:var(--text-light);
+  padding:16px;
+}
+
+/* ── HEADER ── */
+.header{
+  width:100%;
+  max-width:900px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 16px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:14px;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:38px;height:38px;
+  background:radial-gradient(circle at 40% 35%,var(--wood-light),var(--wood-dark));
+  border-radius:50%;
+  border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.logo h1{
+  font-family:'Cinzel',serif;
+  font-size:1.5rem;font-weight:900;
+  color:var(--gold);letter-spacing:0.1em;
+}
+.logo p{font-size:0.65rem;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase}
+.nav-btns{display:flex;gap:8px}
+.nav-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  border-radius:6px;
+  padding:6px 14px;
+  font-size:0.78rem;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:all 0.2s;
+}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── INFO BAR ── */
+.info-bar{
+  width:100%;max-width:900px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:10px;margin-bottom:14px;
+}
+.info-cell{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px 14px;
+}
+.info-cell .lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:2px}
+.info-cell .val{font-size:0.95rem;font-weight:600;color:var(--text-light)}
+.info-cell .val.nord{color:var(--nord)}
+.info-cell .val.sud{color:var(--sud)}
+
+/* ── MAIN LAYOUT ── */
+.main{
+  width:100%;max-width:900px;
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:14px;
+  align-items:start;
+}
+
+/* ── SCORES ── */
+.score-panel{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+  padding:0 4px;
+}
+.score-box{text-align:center}
+.score-box .player{
+  font-size:0.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.1em;
+  margin-bottom:2px;
+}
+.score-box.nord .player{color:var(--nord)}
+.score-box.sud  .player{color:var(--sud)}
+.score-box .pts{
+  font-family:'Cinzel',serif;
+  font-size:2.6rem;font-weight:900;
+  line-height:1;
+}
+.score-box.nord .pts{color:var(--nord)}
+.score-box.sud  .pts{color:var(--sud)}
+.score-box .sublbl{font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+
+.turn-indicator{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:6px 16px;
+  font-size:0.78rem;font-weight:600;
+  letter-spacing:0.05em;
+  text-align:center;
+  transition:all 0.3s;
+}
+.turn-indicator.nord{border-color:var(--nord);color:var(--nord)}
+.turn-indicator.sud {border-color:var(--sud); color:var(--sud)}
+
+/* ── PLATEAU BOIS ── */
+.board-outer{
+  background:
+    repeating-linear-gradient(
+      92deg,
+      transparent 0px, transparent 18px,
+      rgba(0,0,0,0.08) 18px, rgba(0,0,0,0.08) 19px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 40px,
+      rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 41px
+    ),
+    linear-gradient(160deg, #7a3e12 0%, #5a2e0a 30%, #6b3810 60%, #4a2508 100%);
+  border-radius:20px;
+  padding:20px 16px;
+  border:3px solid #8b5a1a;
+  box-shadow:
+    0 0 0 1px #3a1e06,
+    0 8px 40px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -2px 8px rgba(0,0,0,0.3);
+  position:relative;
+}
+.board-outer::before{
+  content:'';position:absolute;inset:4px;
+  border-radius:16px;
+  border:1px solid rgba(160,98,42,0.3);
+  pointer-events:none;
+}
+
+/* rangées */
+.pits-grid{display:flex;flex-direction:column;gap:12px}
+.pits-row{display:flex;gap:10px;justify-content:center}
+
+/* label rangée */
+.row-label{
+  text-align:center;
+  font-size:0.6rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.12em;
+  margin:0 0 6px;
+  opacity:0.5;
+}
+.row-label.nord{color:var(--nord)}
+.row-label.sud {color:var(--sud)}
+
+/* ── CASE (pit) ── */
+.pit{
+  width:74px;height:74px;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 40% 30%, #2e1608 0%, #150a02 65%, #0d0601 100%);
+  border:2px solid #5a3010;
+  box-shadow:
+    inset 0 4px 12px rgba(0,0,0,0.8),
+    inset 0 -1px 4px rgba(160,98,42,0.1),
+    0 2px 6px rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  position:relative;
+  transition:transform 0.15s,box-shadow 0.15s,border-color 0.15s;
+  user-select:none;
+}
+.pit:hover:not(.disabled):not(.empty-pit){
+  transform:scale(1.08);
+  border-color:var(--gold);
+  box-shadow:
+    inset 0 4px 12px rgba(0,0,0,0.7),
+    0 0 20px rgba(212,168,67,0.4),
+    0 4px 10px rgba(0,0,0,0.4);
+}
+.pit.playable{
+  border-color:rgba(212,168,67,0.5);
+}
+.pit.disabled{cursor:not-allowed}
+.pit.empty-pit{cursor:default;opacity:0.5}
+
+/* graines dans la case */
+.seeds-wrap{
+  display:grid;
+  place-items:center;
+  width:58px;height:58px;
+  position:relative;
+}
+.seed{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #e8c870, #a07828 50%, #6a4e18);
+  box-shadow:0 1px 3px rgba(0,0,0,0.6),inset 0 1px 2px rgba(255,255,255,0.2);
+}
+.pit-count{
+  font-family:'Cinzel',serif;
+  font-size:1.1rem;font-weight:600;
+  color:var(--gold-light);
+  text-shadow:0 1px 4px rgba(0,0,0,0.8);
+  position:relative;z-index:2;
+}
+
+/* ── PANNEAU DROITE ── */
+.side-panel{display:flex;flex-direction:column;gap:12px}
+.panel-box{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+}
+.panel-box h3{
+  font-family:'Cinzel',serif;
+  font-size:0.75rem;font-weight:600;
+  color:var(--gold);letter-spacing:0.1em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+
+/* dernier coup */
+.last-move{
+  font-size:0.82rem;
+  line-height:1.5;
+  color:var(--text-light);
+  min-height:40px;
+}
+.last-move span{color:var(--gold)}
+
+/* historique */
+.history-list{
+  max-height:220px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:4px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+.history-item{
+  font-size:0.75rem;
+  color:var(--text-muted);
+  padding:3px 0;
+  border-bottom:1px solid rgba(90,58,16,0.3);
+  line-height:1.4;
+}
+.history-item:last-child{border-bottom:none}
+.history-item .tour-num{color:var(--gold);font-weight:600;margin-right:4px}
+.history-item.capture{color:#c8a246}
+
+/* règles */
+.rules-content{
+  font-size:0.76rem;
+  line-height:1.7;
+  color:var(--text-muted);
+  display:none;
+}
+.rules-content.open{display:block}
+.rules-content strong{color:var(--gold-light)}
+
+/* bouton nouvelle partie */
+.btn-new{
+  width:100%;
+  background:linear-gradient(135deg,var(--wood-mid),var(--wood-dark));
+  border:1px solid var(--gold);
+  color:var(--gold);
+  border-radius:8px;
+  padding:10px;
+  font-family:'Inter',sans-serif;
+  font-size:0.85rem;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.05em;
+}
+.btn-new:hover{background:var(--gold);color:var(--wood-dark)}
+
+/* ── MODAL FIN ── */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.8);z-index:200;
+  align-items:center;justify-content:center;
+}
+.overlay.show{display:flex}
+.modal{
+  background:linear-gradient(145deg,#5a2e0a,#2a1505);
+  border:2px solid var(--gold);
+  border-radius:16px;
+  padding:36px 44px;
+  text-align:center;
+  max-width:380px;width:90%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8);
+}
+.modal h2{font-family:'Cinzel',serif;font-size:1.8rem;color:var(--gold);margin-bottom:8px}
+.modal p{color:var(--text-muted);font-size:0.85rem;margin-bottom:20px}
+.modal-scores{display:flex;justify-content:center;gap:36px;margin-bottom:24px}
+.ms{text-align:center}
+.ms-name{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.ms-name.nord{color:var(--nord)}
+.ms-name.sud{color:var(--sud)}
+.ms-pts{font-family:'Cinzel',serif;font-size:2.8rem;font-weight:900}
+.ms-pts.nord{color:var(--nord)}
+.ms-pts.sud{color:var(--sud)}
+
+@media(max-width:700px){
+  .main{grid-template-columns:1fr}
+  .pit{width:52px;height:52px}
+  .seeds-wrap{width:42px;height:42px}
+  .pit-count{font-size:0.9rem}
+  .pits-row{gap:6px}
+  .score-box .pts{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🪘</div>
+    <div>
+      <h1>Songho</h1>
+      <p>Jeu traditionnel · 2 joueurs</p>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="toggleRules()">Règles</button>
+    <button class="nav-btn" onclick="resetGame()">Nouvelle partie</button>
+  </div>
+</div>
+
+<!-- INFO BAR -->
+<div class="info-bar">
+  <div class="info-cell">
+    <div class="lbl">Votre camp</div>
+    <div class="val nord" id="info-camp">Nord</div>
+  </div>
+  <div class="info-cell" style="text-align:center">
+    <div class="lbl">Tour</div>
+    <div class="val" id="info-tour" style="text-align:center">1</div>
+  </div>
+  <div class="info-cell" style="text-align:right">
+    <div class="lbl">Statut</div>
+    <div class="val" id="info-stat" style="text-align:right">En jeu</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div>
+    <!-- SCORES -->
+    <div class="score-panel">
+      <div class="score-box nord">
+        <div class="player">Nord</div>
+        <div class="pts" id="score-nord">0</div>
+        <div class="sublbl">graines</div>
+      </div>
+      <div class="turn-indicator nord" id="turn-indicator">Tour du Nord</div>
+      <div class="score-box sud">
+        <div class="player">Sud</div>
+        <div class="pts" id="score-sud">0</div>
+        <div class="sublbl">graines</div>
+      </div>
+    </div>
+
+    <!-- PLATEAU -->
+    <div class="board-outer">
+      <div class="pits-grid">
+        <div class="row-label nord">← Nord (cases N1–N6)</div>
+        <div class="pits-row" id="row-nord"></div>
+        <div class="pits-row" id="row-sud"></div>
+        <div class="row-label sud">Sud (cases S1–S6) →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANNEAU DROITE -->
+  <div class="side-panel">
+    <div class="panel-box">
+      <h3>Dernier coup</h3>
+      <div class="last-move" id="last-move">En attente du premier coup…</div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Historique</h3>
+      <div class="history-list" id="history-list">
+        <div class="history-item" style="color:var(--text-muted);font-style:italic">Aucun coup joué</div>
+      </div>
+    </div>
+
+    <div class="panel-box" id="rules-panel">
+      <h3 style="cursor:pointer" onclick="toggleRules()">Règles du jeu ▾</h3>
+      <div class="rules-content" id="rules-content">
+        <strong>Objectif :</strong> Capturer le plus de graines.<br><br>
+        <strong>Jouer :</strong> Cliquez sur une de vos cases non vide. Les graines sont distribuées une par une dans le sens antihoraire.<br><br>
+        <strong>Grenier :</strong> Pas de grenier dans cette version — les captures sont comptées directement.<br><br>
+        <strong>Capture :</strong> Si la dernière graine tombe dans une case vide de votre rangée, et que la case en face est non vide, vous capturez tout.<br><br>
+        <strong>Rejouer :</strong> Si la dernière graine termine dans votre grenier, vous rejouez.<br><br>
+        <strong>Fin :</strong> Quand une rangée est vide, l'adversaire récupère ses graines restantes.
+      </div>
+    </div>
+
+    <button class="btn-new" onclick="resetGame()">🔄 Nouvelle partie</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modal-title">Partie terminée !</h2>
+    <p id="modal-sub">Voici les scores finaux</p>
+    <div class="modal-scores">
+      <div class="ms">
+        <div class="ms-name nord">Nord</div>
+        <div class="ms-pts nord" id="modal-nord">0</div>
+      </div>
+      <div class="ms">
+        <div class="ms-name sud">Sud</div>
+        <div class="ms-pts sud" id="modal-sud">0</div>
+      </div>
+    </div>
+    <button class="btn-new" onclick="resetGame()">Rejouer</button>
+  </div>
+</div>
+
+<script>
+// ── ÉTAT ──
+// board[0..5]  = rangée Nord (affiché droite→gauche visuellement)
+// board[6]     = grenier Nord
+// board[7..12] = rangée Sud (gauche→droite)
+// board[13]    = grenier Sud
+// currentPlayer: 'nord' | 'sud'
+
+let board, currentPlayer, tourNum, history, gameOver;
+
+function initGame(){
+  board = [4,4,4,4,4,4, 0, 4,4,4,4,4,4, 0];
+  currentPlayer = 'sud';
+  tourNum = 1;
+  history = [];
+  gameOver = false;
+}
+
+// ── SEEDS VISUELLES ──
+const SEED_POSITIONS = [
+  // 1 graine
+  [[50,50]],
+  // 2
+  [[35,50],[65,50]],
+  // 3
+  [[50,30],[30,60],[70,60]],
+  // 4
+  [[30,35],[70,35],[30,65],[70,65]],
+  // 5
+  [[50,28],[28,45],[72,45],[35,68],[65,68]],
+  // 6
+  [[28,32],[50,32],[72,32],[28,62],[50,62],[72,62]],
+  // 7
+  [[50,22],[28,38],[72,38],[35,58],[65,58],[25,72],[75,72]],
+  // 8
+  [[28,25],[72,25],[20,48],[50,48],[80,48],[28,70],[50,70],[72,70]],
+  // 9+
+  [[50,20],[25,34],[75,34],[20,52],[50,52],[80,52],[28,68],[50,68],[72,68]],
+];
+
+function seedsHTML(n){
+  if(n===0) return '';
+  const sz = n<=4?12: n<=6?10: n<=9?9:8;
+  const positions = SEED_POSITIONS[Math.min(n,9)-1];
+  let html='';
+  positions.forEach(([cx,cy])=>{
+    html+=`<div class="seed" style="width:${sz}px;height:${sz}px;left:calc(${cx}% - ${sz/2}px);top:calc(${cy}% - ${sz/2}px)"></div>`;
+  });
+  if(n>9){
+    html+=`<div class="pit-count" style="position:absolute;z-index:3">${n}</div>`;
+  }
+  return html;
+}
+
+// ── RENDU ──
+function render(){
+  // Scores
+  document.getElementById('score-nord').textContent = board[6];
+  document.getElementById('score-sud').textContent  = board[13];
+
+  // Info bar
+  document.getElementById('info-camp').textContent  = currentPlayer==='nord'?'Nord':'Sud';
+  document.getElementById('info-camp').className    = 'val '+(currentPlayer==='nord'?'nord':'sud');
+  document.getElementById('info-tour').textContent  = tourNum;
+  document.getElementById('info-stat').textContent  = gameOver?'Terminé':'En jeu';
+
+  // Turn indicator
+  const ti = document.getElementById('turn-indicator');
+  ti.textContent = gameOver ? 'Partie terminée' : `Tour du ${currentPlayer==='nord'?'Nord':'Sud'}`;
+  ti.className   = 'turn-indicator '+(currentPlayer==='nord'?'nord':'sud');
+
+  // Rangée Nord : indices 0–5, affichés de droite à gauche (N6…N1)
+  const rowNord = document.getElementById('row-nord');
+  rowNord.innerHTML='';
+  for(let i=5;i>=0;i--){
+    rowNord.appendChild(makePit(i,'nord',`N${6-i}`));
+  }
+
+  // Rangée Sud : indices 7–12, gauche→droite (S1…S6)
+  const rowSud = document.getElementById('row-sud');
+  rowSud.innerHTML='';
+  for(let i=7;i<=12;i++){
+    rowSud.appendChild(makePit(i,'sud',`S${i-6}`));
+  }
+}
+
+function makePit(idx, owner, label){
+  const pit = document.createElement('div');
+  pit.className = 'pit';
+  const n = board[idx];
+
+  // seeds wrap
+  const wrap = document.createElement('div');
+  wrap.className = 'seeds-wrap';
+  wrap.style.position='relative';
+
+  if(n<=9 && n>0){
+    wrap.innerHTML = seedsHTML(n);
+  } else if(n>9){
+    wrap.innerHTML = `<div class="pit-count">${n}</div>`;
+  }
+  pit.appendChild(wrap);
+
+  const isMyTurn = (currentPlayer===owner);
+  if(!isMyTurn || n===0 || gameOver){
+    pit.classList.add('disabled');
+    if(n===0) pit.classList.add('empty-pit');
+  } else {
+    pit.classList.add('playable');
+    pit.addEventListener('click',()=>playMove(idx, label));
+    pit.title = `${label} — ${n} graine${n>1?'s':''}`;
+  }
+  return pit;
+}
+
+// ── LOGIQUE ──
+function playMove(idx, label){
+  if(gameOver) return;
+  let seeds = board[idx];
+  if(seeds===0) return;
+
+  board[idx]=0;
+  let pos=idx;
+  let distributed=0;
+
+  while(seeds>0){
+    pos=(pos+1)%14;
+    // Sauter grenier adverse
+    if(currentPlayer==='sud'  && pos===6)  pos=7;
+    if(currentPlayer==='nord' && pos===13) pos=0;
+    board[pos]++;
+    seeds--;
+    distributed++;
+  }
+
+  // Capture
+  let captureMsg='';
+  const myRange  = currentPlayer==='nord'?[0,5]:[7,12];
+  const myStore  = currentPlayer==='nord'?6:13;
+  const oppStart = currentPlayer==='nord'?7:0;
+
+  if(pos>=myRange[0] && pos<=myRange[1] && board[pos]===1){
+    const opp = currentPlayer==='nord' ? (12-(pos)) : (12-pos);
+    // symétrie: Nord case i <-> Sud case 12-i
+    const oppIdx = currentPlayer==='nord' ? (12-pos) : (12-pos);
+    if(board[oppIdx]>0){
+      const captured = board[oppIdx]+1;
+      board[myStore]+=captured;
+      board[oppIdx]=0;
+      board[pos]=0;
+      captureMsg=`, capture ${captured} graine${captured>1?'s':''}`;
+    }
+  }
+
+  // Historique
+  const who = currentPlayer==='nord'?'Nord':'Sud';
+  const msg = `${who} joue ${label}, dernière graine en ${label}${captureMsg}. Fin par score de ${board[myStore]}.`;
+  addHistory(tourNum, msg, captureMsg!=='');
+  document.getElementById('last-move').innerHTML =
+    `<span>${who}</span> joue <span>${label}</span> — ${distributed} graine${distributed>1?'s':''} distribuée${distributed>1?'s':''}${captureMsg}.`;
+
+  // Rejouer ?
+  const bonus = (pos===myStore);
+
+  checkGameOver();
+
+  if(!gameOver){
+    if(!bonus){
+      currentPlayer = currentPlayer==='nord'?'sud':'nord';
+      tourNum++;
+    }
+  }
+  render();
+}
+
+function addHistory(t, msg, isCapture){
+  const list = document.getElementById('history-list');
+  // Vider message initial
+  if(list.children.length===1 && list.children[0].style.fontStyle==='italic'){
+    list.innerHTML='';
+  }
+  const item = document.createElement('div');
+  item.className='history-item'+(isCapture?' capture':'');
+  item.innerHTML=`<span class="tour-num">Tour ${t}.</span>${msg}`;
+  list.insertBefore(item, list.firstChild);
+}
+
+function checkGameOver(){
+  const nordEmpty = board.slice(0,6).every(v=>v===0);
+  const sudEmpty  = board.slice(7,13).every(v=>v===0);
+  if(nordEmpty||sudEmpty){
+    for(let i=0;i<6;i++){board[6]+=board[i];board[i]=0;}
+    for(let i=7;i<13;i++){board[13]+=board[i];board[i]=0;}
+    gameOver=true;
+    showModal();
+  }
+}
+
+function showModal(){
+  const n=board[6], s=board[13];
+  document.getElementById('modal-nord').textContent=n;
+  document.getElementById('modal-sud').textContent=s;
+  let title;
+  if(n>s)      title='🏆 Nord gagne !';
+  else if(s>n) title='🏆 Sud gagne !';
+  else          title='🤝 Égalité !';
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-sub').textContent=`Nord : ${n} graines · Sud : ${s} graines`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function resetGame(){
+  initGame();
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('last-move').textContent='En attente du premier coup…';
+  document.getElementById('history-list').innerHTML=
+    '<div class="history-item" style="color:var(--text-muted);font-style:italic">Aucun coup joué</div>';
+  render();
+}
+
+function toggleRules(){
+  document.getElementById('rules-content').classList.toggle('open');
+}
+
+// Init
+resetGame();
+</script>
+</body>
+</html>
